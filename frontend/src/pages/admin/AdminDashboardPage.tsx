@@ -86,36 +86,15 @@ export function AdminDashboardPage({
       whatsappConfigured: boolean;
     };
   } | null>(null);
-  const [sysHealth, setSysHealth] = useState<Awaited<ReturnType<typeof adminApi.getSystemStatus>> | null>(null);
-  const [creatingBackup, setCreatingBackup] = useState(false);
-  const [backupNotice, setBackupNotice] = useState<string | null>(null);
 
   const loadOverview = useCallback(async () => {
     try {
-      const [res, sysRes] = await Promise.all([
-        adminApi.getOverview(),
-        adminApi.getSystemStatus().catch(() => null),
-      ]);
+      const res = await adminApi.getOverview();
       setOverview(res);
-      if (sysRes) setSysHealth(sysRes);
     } catch {
       // handled gracefully
     }
   }, []);
-
-  const handleCreateBackup = async () => {
-    setCreatingBackup(true);
-    setBackupNotice(null);
-    try {
-      const res = await adminApi.createBackup();
-      setBackupNotice(`Verified backup created: ${res.backup.filename}`);
-      await loadOverview();
-    } catch (err) {
-      setBackupNotice(err instanceof Error ? err.message : 'Backup failed.');
-    } finally {
-      setCreatingBackup(false);
-    }
-  };
 
   useEffect(() => {
     if (authenticatedAdmin) {
@@ -282,83 +261,6 @@ export function AdminDashboardPage({
                   </div>
                 ))}
               </div>
-
-              {/* Integration Status */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-3xl border border-[#FFD34E] bg-[#FFFFFF] p-5">
-                  <h2 className="font-serif-display text-xl font-semibold text-[#075B32]">
-                    Media Storage Status
-                  </h2>
-                  <p className="mt-1.5 text-xs text-[#1E3A2A]/85">
-                    Active storage mode:{' '}
-                    <strong className="uppercase text-[#00843D]">
-                      {overview?.systemStatus.storageProvider || 'local'}
-                    </strong>
-                    . Images load dynamically from backend storage. Configure Supabase env vars to
-                    switch to cloud bucket storage anytime.
-                  </p>
-                </div>
-                <div className="rounded-3xl border border-[#FFD34E] bg-[#FFFFFF] p-5">
-                  <h2 className="font-serif-display text-xl font-semibold text-[#075B32]">
-                    WhatsApp Integration
-                  </h2>
-                  <p className="mt-1.5 text-xs text-[#1E3A2A]/85">
-                    Primary contact mode:{' '}
-                    <strong className="text-[#00843D]">Click-to-WhatsApp Active</strong> (opens the
-                    academy WhatsApp number with a prefilled enquiry message).{' '}
-                    {overview?.systemStatus.whatsappConfigured ? (
-                      <span className="font-semibold text-[#075B32]">
-                        Optional Cloud API automation is also active.
-                      </span>
-                    ) : (
-                      <span>
-                        Automated Cloud API messaging is available as an optional advanced add-on in
-                        settings.
-                      </span>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              {/* Database, Backups & API Performance */}
-              {sysHealth && (
-                <div className="rounded-3xl border border-[#FFD34E] bg-[#FFFFFF] p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2 className="font-serif-display text-xl font-semibold text-[#075B32]">
-                        System Health, Database &amp; Backups
-                      </h2>
-                      <p className="text-xs text-[#1E3A2A]/80">
-                        DB:{' '}
-                        <strong className={sysHealth.storage.dbConnected ? 'text-[#00843D]' : 'text-red-700'}>
-                          {sysHealth.storage.dbConnected ? 'Connected' : 'Error'}
-                        </strong>{' '}
-                        ({Math.round(sysHealth.storage.dbSizeBytes / 1024)} KB) · Uploads:{' '}
-                        <strong>{sysHealth.storage.uploadsFileCount}</strong> files (
-                        {(sysHealth.storage.uploadsBytes / (1024 * 1024)).toFixed(2)} MB) · Avg API:{' '}
-                        <strong>{sysHealth.latency.avgMs} ms</strong> (p95: {sysHealth.latency.p95Ms} ms)
-                      </p>
-                      {sysHealth.storage.latestBackup && (
-                        <p className="mt-1 text-[11px] text-[#00843D]">
-                          Latest verified backup: <span className="font-mono">{sysHealth.storage.latestBackup.filename}</span> (
-                          {sysHealth.storage.backupsCount} stored)
-                        </p>
-                      )}
-                      {backupNotice && (
-                        <p className="mt-1 text-xs font-medium text-[#075B32]">{backupNotice}</p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={creatingBackup}
-                      onClick={() => void handleCreateBackup()}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#00843D] px-4 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#075B32] disabled:opacity-60"
-                    >
-                      <span>{creatingBackup ? 'Backing up...' : 'Create Backup Now'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="rounded-3xl border border-[#FFD34E] bg-[#FFFFFF] p-5">

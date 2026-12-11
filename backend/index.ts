@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
@@ -159,7 +160,19 @@ async function startServer() {
   // In local dev, ensure the separate Admin Portal (port 5174) is running when Vite is available
   if (!env.isProd && process.env.AUTO_START_ADMIN_DEV !== 'false') {
     const adminConfigPath = path.join(env.rootDir, 'frontend', 'vite.admin.config.ts');
-    if (fs.existsSync(adminConfigPath)) {
+    const adminPortBusy = await new Promise<boolean>((resolve) => {
+      const socket = net.createConnection({ port: 5174, host: 'localhost' });
+      const finish = (inUse: boolean) => {
+        socket.removeAllListeners();
+        socket.destroy();
+        resolve(inUse);
+      };
+      socket.setTimeout(300);
+      socket.once('connect', () => finish(true));
+      socket.once('timeout', () => finish(false));
+      socket.once('error', () => finish(false));
+    });
+    if (!adminPortBusy && fs.existsSync(adminConfigPath)) {
       try {
         const { createServer } = await import('vite');
         const adminVite = await createServer({

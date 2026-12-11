@@ -13,8 +13,11 @@ import type {
   SiteSettings,
   WhatsAppLogEntry,
 } from '../types';
+import staticBootstrapJson from '../data/staticBootstrap.json';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
+const IS_STANDALONE_STATIC = import.meta.env.PROD && !API_BASE;
+const STATIC_BOOTSTRAP = staticBootstrapJson as unknown as BootstrapData;
 
 export function resolveMediaUrl(url: string | null | undefined): string {
   if (!url) return '';
@@ -101,8 +104,33 @@ export function buildBookingWhatsAppMessage(details: {
 // ==================== PUBLIC API ====================
 
 export const publicApi = {
-  getBootstrap: () => apiFetch<BootstrapData>('/api/public/bootstrap'),
-  getGallery: (category?: string, page?: number, limit?: number) => {
+  getBootstrap: async (): Promise<BootstrapData> => {
+    if (IS_STANDALONE_STATIC) {
+      return STATIC_BOOTSTRAP;
+    }
+    return apiFetch<BootstrapData>('/api/public/bootstrap');
+  },
+  getGallery: async (category?: string, page?: number, limit?: number) => {
+    if (IS_STANDALONE_STATIC) {
+      const normalizedCategory = category && category !== 'all' ? category : undefined;
+      const filtered = normalizedCategory
+        ? STATIC_BOOTSTRAP.gallery.filter((item) => item.category === normalizedCategory)
+        : STATIC_BOOTSTRAP.gallery;
+      const total = filtered.length;
+      const safePage = Math.max(1, page ?? 1);
+      const safeLimit = Math.max(1, limit ?? (total || 12));
+      const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+      const start = (safePage - 1) * safeLimit;
+      const items = filtered.slice(start, start + safeLimit);
+      return {
+        items,
+        total,
+        page: safePage,
+        limit: safeLimit,
+        totalPages,
+        hasMore: safePage < totalPages,
+      };
+    }
     const params = new URLSearchParams();
     if (category) params.set('category', category);
     if (page !== undefined) params.set('page', String(page));
@@ -117,7 +145,7 @@ export const publicApi = {
       hasMore?: boolean;
     }>(qs ? `/api/public/gallery?${qs}` : '/api/public/gallery');
   },
-  createBooking: (payload: {
+  createBooking: async (payload: {
     full_name: string;
     mobile_number: string;
     email?: string;
@@ -126,8 +154,56 @@ export const publicApi = {
     preferred_time: string;
     message?: string;
     whatsapp_consent: boolean;
-  }) =>
-    apiFetch<{
+  }) => {
+    if (IS_STANDALONE_STATIC) {
+      const program = STATIC_BOOTSTRAP.programs.find((p) => p.id === payload.program_id);
+      const programName = program?.name || 'Yoga & Holistic Training';
+      const whatsappTarget =
+        STATIC_BOOTSTRAP.settings?.contact_whatsapp ||
+        STATIC_BOOTSTRAP.founder?.whatsapp_number ||
+        STATIC_BOOTSTRAP.settings?.contact_phone ||
+        '';
+      const manualWhatsappUrl = buildPublicWhatsAppLink(
+        whatsappTarget,
+        buildBookingWhatsAppMessage({
+          name: payload.full_name,
+          phone: payload.mobile_number,
+          program: programName,
+          preferredDate: payload.preferred_date,
+          preferredTime: payload.preferred_time,
+        }),
+      );
+      return {
+        booking: {
+          id: `static-${Date.now()}`,
+          booking_ref: `AYC-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+          full_name: payload.full_name,
+          mobile_number: payload.mobile_number,
+          program_name: programName,
+          preferred_date: payload.preferred_date,
+          preferred_time: payload.preferred_time,
+          status: 'pending',
+          whatsapp_consent: payload.whatsapp_consent,
+        },
+        acknowledgement_note:
+          'Your booking details are ready. Please confirm via WhatsApp below to connect directly with Agilam Yoga Centre.',
+        whatsapp: {
+          automated_configured: false,
+          customer_notification: {
+            deliveryStatus: 'manual_fallback',
+            errorMessage: null,
+            fallbackUrl: manualWhatsappUrl,
+          },
+          admin_notification: {
+            deliveryStatus: 'manual_fallback',
+            errorMessage: null,
+          },
+          manual_whatsapp_fallback_url: manualWhatsappUrl,
+          acknowledgement_text: 'Please send the prefilled WhatsApp message to complete your booking.',
+        },
+      };
+    }
+    return apiFetch<{
       booking: {
         id: string;
         booking_ref: string;
@@ -157,18 +233,26 @@ export const publicApi = {
     }>('/api/public/bookings', {
       method: 'POST',
       body: JSON.stringify(payload),
-    }),
-  createEnquiry: (payload: {
+    });
+  },
+  createEnquiry: async (payload: {
     full_name: string;
     mobile_number: string;
     email?: string;
     subject?: string;
     message: string;
-  }) =>
-    apiFetch<{ id: string; message: string }>('/api/public/enquiries', {
+  }) => {
+    if (IS_STANDALONE_STATIC) {
+      return {
+        id: `static-enquiry-${Date.now()}`,
+        message: 'Thank you for reaching out to Agilam Yoga Centre.',
+      };
+    }
+    return apiFetch<{ id: string; message: string }>('/api/public/enquiries', {
       method: 'POST',
       body: JSON.stringify(payload),
-    }),
+    });
+  },
 };
 
 // ==================== AUTH & ADMIN API ====================

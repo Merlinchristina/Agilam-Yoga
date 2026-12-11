@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Public Speaking Training seasonal program illustration">
+  <defs>
+    <linearGradient id="psbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8F4E9"/>
+      <stop offset="100%" stop-color="#E6CFA5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#psbg)"/>
+  <circle cx="620" cy="430" r="130" fill="#8BA888" opacity="0.2"/>
+  <g transform="translate(275, 185)">
+    <rect x="20" y="30" width="210" height="130" rx="22" fill="#FCF9F2" stroke="#275D4E" stroke-width="4"/>
+    <polygon points="80,160 112,160 72,202" fill="#FCF9F2" stroke="#275D4E" stroke-width="4" stroke-linejoin="round"/>
+    <line x1="56" y1="74" x2="194" y2="74" stroke="#275D4E" stroke-width="5" stroke-linecap="round"/>
+    <line x1="56" y1="100" x2="170" y2="100" stroke="#C97A58" stroke-width="5" stroke-linecap="round"/>
+    <line x1="56" y1="126" x2="145" y2="126" stroke="#8BA888" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="108" text-anchor="middle" font-family="Georgia, serif" font-size="36" font-weight="600" fill="#275D4E">Public Speaking Training</text>
+  <text x="400" y="140" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="3" fill="#5E8B8A">STAGE PRESENCE · CLARITY · CONFIDENCE</text>
+  <text x="400" y="545" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#5A3E36" opacity="0.7">Seasonal Program Placeholder · Upload Photograph in /admin</text>
+</svg>

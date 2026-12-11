@@ -1,0 +1,46 @@
+# Dependencies (keep package-lock.json files)
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+frontend/admin/.vite-admin/
+
+# Build outputs
+dist/
+dist-admin/
+dist-server/
+frontend/dist/
+frontend/dist-admin/
+backend/dist/
+
+# Environment & secret files (keep .env.example)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+backend/.env
+backend/.env.local
+
+# Database files & backups (real user/booking data)
+/data/
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backups/
+backend/data/backups/
+
+# Private/custom uploaded media (keep backend/uploads/seed/)
+uploads/custom/
+backend/uploads/custom/
+
+# Logs, temporary & OS-generated files
+*.log
+npm-debug.log*
+logs/
+tmp/
+temp/
+.DS_Store
+Thumbs.db

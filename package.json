@@ -1,0 +1,18 @@
+{
+  "name": "agilam-yoga-centre",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev:web",
+    "dev:admin": "npm --prefix frontend run dev:admin",
+    "build": "npm --prefix backend run typecheck && npm --prefix frontend run build",
+    "build:public": "npm --prefix frontend run build:public",
+    "build:admin": "npm --prefix frontend run build:admin",
+    "build:backend": "npm --prefix backend run build",
+    "start": "npm --prefix backend run start",
+    "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
+    "test": "npm --prefix frontend run test && npm --prefix backend run test"
+  }
+}
