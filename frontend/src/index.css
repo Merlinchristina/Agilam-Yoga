@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-forest: #00843D;
+  --color-forest-deep: #075B32;
+  --color-sage: #00843D;
+  --color-ivory: #FFF8E5;
+  --color-ivory-soft: #FFFFFF;
+  --color-terracotta: #FFD34E;
+  --color-sand: #FFD34E;
+  --color-teal: #00843D;
+  --color-earth: #1E3A2A;
+  --color-ink: #1E3A2A;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    font-family: 'Inter', 'Manrope', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-ivory);
+    color: var(--color-earth);
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-ivory);
+    color: var(--color-earth);
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, h4, .font-serif-display {
+    font-family: 'Cormorant Garamond', 'Noto Sans Tamil', Georgia, serif;
+    color: var(--color-forest);
+    letter-spacing: -0.015em;
+  }
+
+  .font-tamil {
+    font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+  }
+}
+
+.heading-hero {
+  font-size: clamp(2.15rem, 4.8vw, 4.25rem);
+  line-height: 1.08;
+  font-weight: 600;
+}
+
+.heading-section {
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.heading-card {
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.text-fluid-body {
+  font-size: clamp(0.95rem, 1.05vw, 1.08rem);
+}
+
+/* Subtle organic sunlight glow */
+.sunlight-wash {
+  background: radial-gradient(
+    ellipse 70% 55% at 75% 15%,
+    rgba(255, 211, 78, 0.28) 0%,
+    rgba(255, 248, 229, 0) 70%
+  );
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FFF8E5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #00843D;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #075B32;
+}
